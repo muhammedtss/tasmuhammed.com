@@ -1,25 +1,15 @@
-import { Wrench } from "lucide-react";
+import { getDictionary } from "@/lib/i18n/server";
+import { Coord, RedSquare } from "@/components/monument/primitives";
 
-export default function MaintenancePage() {
+export default async function MaintenancePage() {
+  const { t } = await getDictionary();
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-black text-white p-4 font-mono">
-      <div className="max-w-md text-center space-y-6 border border-zinc-800 p-8 rounded-2xl bg-zinc-900/50 backdrop-blur">
-        <div className="flex justify-center">
-           <Wrench className="h-16 w-16 text-yellow-500 animate-pulse" />
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight text-white">
-          Sistem Bakımda
-        </h1>
-        <p className="text-zinc-400">
-          Digital Garden şu anda güncelleniyor. 
-          Kısa süre sonra yeni özelliklerle döneceğiz.
-        </p>
-        <div className="pt-4">
-            <span className="inline-block px-3 py-1 text-[10px] text-zinc-600 border border-zinc-800 rounded-full">
-                STATUS: 503_SERVICE_UNAVAILABLE
-            </span>
-        </div>
-      </div>
-    </div>
+    <section className="container flex min-h-[75vh] flex-col justify-center py-16">
+      <Coord x={0} y={0} />
+      <RedSquare className="mt-8" />
+      <h1 className="display mt-6 text-[clamp(4rem,13vw,10rem)]">{t.maintenance.title}</h1>
+      <p className="mt-6 max-w-lg text-ash">{t.maintenance.body}</p>
+      <p className="label mt-10 text-ash">Status: 503 / Service unavailable</p>
+    </section>
   );
 }

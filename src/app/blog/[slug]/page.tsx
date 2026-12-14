@@ -1,126 +1,78 @@
-import { getPost, clapPost } from "@/lib/actions";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Calendar, Clock, Tag } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { getPost, clapPost } from "@/lib/actions";
+import { getDictionary } from "@/lib/i18n/server";
 import { MarkdownRenderer } from "@/components/features/markdown-renderer";
 import { ClapButton } from "@/components/features/clap-button";
+import { Kicker } from "@/components/monument/primitives";
+import { readMinutes } from "@/lib/utils";
 
-// DÜZELTME BURADA:
-// Tip ismini değiştirdik ve yapıyı Next.js 15'in beklediği standarta çektik.
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const post = await getPost((await params).slug);
+  if (!post) return {};
+  return { title: post.title, description: post.description ?? undefined };
+}
+
 export default async function BlogPostPage({ params }: PageProps) {
-  // params'ı await ile çözüyoruz
-  const { slug } = await params; 
-  
-  const post = await getPost(slug);
+  const { slug } = await params;
+  const [post, { locale, t }] = await Promise.all([getPost(slug), getDictionary()]);
+  if (!post || !post.published) notFound();
 
-  if (!post) {
-    notFound();
-  }
-
-  const calculateReadTime = (text: string) => {
-    if (!text) return 1;
-    const wordsPerMinute = 200;
-    const words = text.trim().split(/\s+/).length;
-    return Math.ceil(words / wordsPerMinute);
-  };
+  const date = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(post.createdAt);
 
   return (
-    <article className="min-h-screen pb-20 bg-background">
-      
-      {/* --- HERO / KAPAK BÖLÜMÜ --- */}
-      <div className="relative w-full min-h-[60vh] flex flex-col justify-end overflow-hidden">
-        
-        <div className="absolute inset-0 z-0">
-          {post.coverImage ? (
-            <Image
-              src={post.coverImage}
-              alt={post.title}
-              fill
-              className="object-cover brightness-[0.3]" 
-              priority
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-b from-primary/20 via-background to-background" />
+    <article className="pb-24">
+      <header className="border-b border-rule">
+        <div className="container grid gap-10 py-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:py-16">
+          <div className="rise">
+            <Link href="/blog" className="label inline-flex items-center gap-2 text-ash hover:text-bone">
+              <ArrowLeft className="h-4 w-4" /> {t.blog.back}
+            </Link>
+            <Kicker className="mt-10">{post.category}</Kicker>
+            <h1 className="display mt-6 text-[clamp(3rem,7vw,6.5rem)]">{post.title}</h1>
+            {post.description && <p className="mt-6 max-w-2xl text-lg leading-8 text-bone/85">{post.description}</p>}
+            <p className="label mt-8 flex flex-wrap gap-x-6 gap-y-2 text-ash">
+              <time dateTime={post.createdAt.toISOString()}>{date}</time>
+              <span>
+                {readMinutes(post.content)} {t.blog.readTime}
+              </span>
+            </p>
+          </div>
+          {post.coverImage && (
+            <div className="relative aspect-[4/3] border-2 border-bone">
+              <Image src={post.coverImage} alt="" fill priority sizes="(max-width: 1024px) 90vw, 40vw" className="object-cover grayscale" />
+            </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
         </div>
+      </header>
 
-        <div className="relative z-10 container max-w-4xl mx-auto px-4 pb-16 pt-32 md:pt-40">
-            
-            <div className="mb-8">
-                <Link href="/blog">
-                    <Button variant="ghost" size="sm" className="text-white/70 hover:text-white hover:bg-white/10 pl-0 gap-2 transition-colors">
-                        <ArrowLeft className="w-4 h-4" />
-                        Blog'a Dön
-                    </Button>
-                </Link>
-            </div>
-
-            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-6 duration-700">
-                
-                <div className="flex flex-wrap items-center gap-3">
-                    <Badge variant="secondary" className="bg-primary text-primary-foreground hover:bg-primary/90 px-3 py-1 text-sm font-medium">
-                        {post.category}
-                    </Badge>
-                    <span className="text-white/80 text-sm font-medium flex items-center gap-1.5 bg-black/20 px-2 py-1 rounded-md backdrop-blur-sm">
-                         <Clock className="w-3.5 h-3.5" /> {calculateReadTime(post.content)} dk okuma
-                    </span>
-                </div>
-                
-                <h1 className="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1] shadow-sm text-balance">
-                    {post.title}
-                </h1>
-                
-                {post.description && (
-                  <p className="text-lg md:text-xl text-white/80 max-w-2xl leading-relaxed font-light border-l-2 border-primary/50 pl-4">
-                      {post.description}
-                  </p>
-                )}
-
-                <div className="flex items-center gap-2 text-white/60 text-sm font-mono pt-2">
-                    <Calendar className="w-4 h-4" />
-                    <time dateTime={post.createdAt.toISOString()}>
-                        {new Date(post.createdAt).toLocaleDateString('tr-TR', { 
-                            year: 'numeric', month: 'long', day: 'numeric' 
-                        })}
-                    </time>
-                </div>
-            </div>
-        </div>
-      </div>
-
-      {/* --- İÇERİK BÖLÜMÜ --- */}
-      <div className="container max-w-3xl mx-auto px-4 mt-16">
-        
+      <div className="container mt-14 max-w-3xl">
         <MarkdownRenderer content={post.content} />
 
-        <div className="mt-20 mb-10 flex flex-col items-center gap-4 py-10 border-t border-b border-primary/10 bg-gradient-to-b from-secondary/5 to-transparent rounded-2xl">
-           <p className="text-sm text-muted-foreground font-medium flex items-center gap-2">
-              <span className="animate-pulse">✨</span> Bu yazıyı faydalı buldun mu?
-           </p>
-           <ClapButton 
-              id={post.id} 
-              initialCount={post.claps} 
-              onClap={clapPost} 
-            />
+        <div className="mt-20 flex flex-col items-center gap-5 border-y border-rule py-12">
+          <p className="label text-ash">{t.blog.helpful}</p>
+          <ClapButton id={post.id} initialCount={post.claps} onClap={clapPost} />
         </div>
 
         {post.tags && (
-            <div className="flex flex-wrap gap-2 pb-10">
-                {post.tags.split(',').map(tag => (
-                    <div key={tag} className="flex items-center text-xs font-medium text-muted-foreground bg-secondary/30 px-3 py-1.5 rounded-full border border-secondary hover:border-primary/40 hover:text-primary transition-all cursor-default">
-                        <Tag className="w-3 h-3 mr-1.5" />
-                        {tag.trim()}
-                    </div>
-                ))}
-            </div>
+          <ul className="mt-10 flex flex-wrap gap-2">
+            {post.tags
+              .split(",")
+              .map((tag) => tag.trim())
+              .filter(Boolean)
+              .map((tag) => (
+                <li key={tag} className="label border border-rule px-3 py-1.5 text-ash">
+                  #{tag}
+                </li>
+              ))}
+          </ul>
         )}
       </div>
     </article>

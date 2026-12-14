@@ -1,70 +1,62 @@
-"use client"; 
+"use client";
 
-import { createGuestbookEntry } from "@/lib/actions";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { Loader2, Send } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useState } from "react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { createGuestbookEntry } from "@/lib/actions";
+import { useI18n } from "@/components/i18n/locale-provider";
 
-// Form Gönderim Butonu
-function SubmitButton() {
+type State = { status: "idle" | "sent" | "error" };
+
+function Submit({ label, pending: pendingLabel }: { label: string; pending: string }) {
   const { pending } = useFormStatus();
-
   return (
-    <Button type="submit" disabled={pending} className="w-full mt-4 gap-2">
+    <button type="submit" disabled={pending} className="btn btn-solid w-full justify-center disabled:opacity-70">
       {pending ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" /> Gönderiliyor...
+          <Loader2 className="h-4 w-4 animate-spin" /> {pendingLabel}
         </>
       ) : (
         <>
-          <Send className="h-4 w-4" /> Not Bırak
+          {label} <ArrowRight className="h-4 w-4" />
         </>
       )}
-    </Button>
+    </button>
   );
 }
 
-// Ana Form Bileşeni
 export function GuestbookForm() {
-  const [key, setKey] = useState(0); // Formu sıfırlamak için anahtar
-
-  // TypeScript hatasını çözen ara fonksiyon
-  async function handleAction(formData: FormData) {
-    await createGuestbookEntry(formData);
-    setKey((prev) => prev + 1); // İşlem bitince formu temizle (yeniden render et)
-  }
+  const { t } = useI18n();
+  const [state, action] = useActionState<State, FormData>(async (_prev, formData) => {
+    try {
+      const res = await createGuestbookEntry(formData);
+      return { status: res && "error" in res ? "error" : "sent" };
+    } catch {
+      return { status: "error" };
+    }
+  }, { status: "idle" });
 
   return (
-    <Card className="w-full bg-card/50 backdrop-blur border-primary/20"> 
-      <CardHeader>
-        <CardTitle>Bana Bir Not Bırakın</CardTitle>
-        <CardDescription>
-          Mesajınız yönetici tarafından onaylandıktan sonra herkese görünür olacaktır.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {/* key={key} sayesinde form her gönderimde sıfırlanır */}
-        <form key={key} action={handleAction} className="space-y-4">
-          <Input 
-            name="author" 
-            placeholder="Mahlasınız (Nickname)" 
-            required 
-            className="bg-background/50" 
-          />
-          <Textarea 
-            name="content" 
-            placeholder="Buraya mesajınızı yazın..." 
-            required 
-            rows={4}
-            className="bg-background/50" 
-          />
-          <SubmitButton />
-        </form>
-      </CardContent>
-    </Card>
+    <div className="border-2 border-bone p-6 md:p-8" style={{ boxShadow: "8px 8px 0 0 hsl(var(--shade))" }}>
+      <h2 className="display text-5xl">{t.guestbook.formTitle}</h2>
+      <p className="mt-3 text-sm text-ash">{t.guestbook.formHint}</p>
+
+      {/* Remount the form after a successful send so the fields clear. */}
+      <form key={state.status === "sent" ? "sent" : "form"} action={action} className="mt-8 space-y-4">
+        <label className="block">
+          <span className="label text-ash">{t.guestbook.name}</span>
+          <input name="author" required maxLength={40} autoComplete="nickname" className="field mt-2" />
+        </label>
+        <label className="block">
+          <span className="label text-ash">{t.guestbook.message}</span>
+          <textarea name="content" required maxLength={500} rows={5} className="field mt-2 resize-y" />
+        </label>
+        <Submit label={t.guestbook.submit} pending={t.guestbook.sending} />
+        <p role="status" aria-live="polite" className="min-h-5 text-sm">
+          {state.status === "sent" && <span className="text-bone">{t.guestbook.sent}</span>}
+          {state.status === "error" && <span className="text-signal">{t.guestbook.error}</span>}
+        </p>
+      </form>
+    </div>
   );
 }

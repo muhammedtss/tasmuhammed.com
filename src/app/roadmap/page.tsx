@@ -1,26 +1,39 @@
+import type { Metadata } from "next";
 import { getTimeline } from "@/lib/actions";
-import { Timeline } from "@/components/features/timeline";
-import { Waypoints } from "lucide-react";
+import { getDictionary } from "@/lib/i18n/server";
+import { PageHead, RedSquare } from "@/components/monument/primitives";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDictionary();
+  return { title: t.roadmap.title, description: t.roadmap.lede };
+}
 
 export default async function RoadmapPage() {
-  // Veriyi Server-Side çekiyoruz
-  const timelineItems = await getTimeline();
+  const [{ t }, items] = await Promise.all([getDictionary(), getTimeline()]);
 
   return (
-    <div className="container min-h-screen py-24 px-4 md:px-6 max-w-4xl mx-auto">
-      {/* Başlık */}
-      <div className="mb-16 space-y-4 text-center md:text-left animate-in fade-in slide-in-from-top-4 duration-700">
-        <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent flex items-center justify-center md:justify-start gap-3">
-          <Waypoints className="h-8 w-8 text-primary" />
-          The Roadmap
-        </h1>
-        <p className="text-muted-foreground md:text-lg">
-          A chronological log of my journey, milestones, and pivotal moments.
-        </p>
-      </div>
-
-      {/* Timeline Bileşeni */}
-      <Timeline items={timelineItems} />
-    </div>
+    <>
+      <PageHead numeral="V" title={t.roadmap.title} lede={t.roadmap.lede} coord={[5, 1]} />
+      <section className="container pb-24">
+        {items.length === 0 ? (
+          <p className="py-20 text-ash">{t.roadmap.empty}</p>
+        ) : (
+          <ol className="border-t border-rule">
+            {items.map((item) => (
+              <li key={item.id} className="grid gap-4 border-b border-rule py-10 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
+                <p className="display text-6xl text-ash md:text-7xl">{item.year}</p>
+                <div>
+                  <h2 className="display text-4xl md:text-5xl">{item.title}</h2>
+                  <p className="mt-4 max-w-2xl leading-7 text-bone/85">{item.description}</p>
+                </div>
+              </li>
+            ))}
+            <li className="label flex items-center gap-3 py-10 text-ash">
+              <RedSquare /> {t.roadmap.next}
+            </li>
+          </ol>
+        )}
+      </section>
+    </>
   );
 }
