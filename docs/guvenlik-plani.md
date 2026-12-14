@@ -36,3 +36,25 @@
 
 - `/.well-known/security.txt` gerçek bir güvenlik iletişim adresi gerektirir. Adres verilmedikçe yayınlanmayacak.
 - Gizlilik: site Vercel Analytics kullanıyor ve ziyaretçi defteri ad/mesaj topluyor. Bir gizlilik notu istenirse metni birlikte netleştirmeliyiz.
+
+## Sonuç (yerel üretim derlemesi, 14 Aralık 2026)
+
+| Ölçüm | Önce | Sonra |
+|---|---|---|
+| Güvenlik başlıkları | 1 (Vercel HSTS) | 7: CSP, HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP; `X-Powered-By` kapalı |
+| Yazı sayfası ilk yükleme JS (gzip) | 453 KB | **194 KB** (−%57) |
+| Diğer sayfalar JS (gzip) | 193 KB | 193 KB |
+| `npm audit --omit=dev` | 17 (2 kritik, 9 yüksek) | **2 orta** |
+| Doğrudan bağımlılık | 12 kullanılmayan paket dahil | 12 paket kaldırıldı |
+| Favicon | 2048 px, 5,6 MB | 512 px, 0,5 MB (+180 px Apple ikonu) |
+| Build kapısı | Yok | `prebuild`: bütünlük denetimi + 15 test; yasak desen eklenince derleme duruyor (denendi) |
+| `robots.txt` site haritası | `seninsiten.com` | `www.tasmuhammed.com` |
+| Yetkisiz yükleme isteği | 500 | 403 |
+
+Ölçüm yöntemi: `next build` + `next start`, ardından `node scripts/olc-js.mjs` (yönerge A.1). İlk ölçümdeki canlı değerler (184/444 KB) ile yerel değerler (193/453 KB) arasındaki küçük fark Next.js sürüm güncellemesinden gelir; karşılaştırma aynı ortamda yapıldı.
+
+### Kalan risk ve kontrol edilmeyenler
+
+- `@effect/platform` (orta): uploadthing 7.7.4 (en güncel) bu sürüme bağlı. Düzeltme ancak uploadthing'in kırıcı bir güncellemesiyle gelir; yalnızca admin'in oturum gerektiren yükleme ucunu etkiler.
+- CSP `script-src 'unsafe-inline'` içeriyor: Next.js App Router satır içi betik kullanıyor; nonce tabanlı CSP tüm sayfaları dinamik yapacağı için seçilmedi.
+- Lighthouse, gerçek iPhone ve uçtan uca uploadthing yüklemesi bu ortamda ölçülmedi.
