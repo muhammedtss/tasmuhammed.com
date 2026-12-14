@@ -21,7 +21,7 @@ export default async function Home() {
 
   return (
     <>
-      {/* Rendered as text (no dangerouslySetInnerHTML); "<" is escaped so the JSON can never close the tag. */}
+      {/* Rendered as escaped text, not raw HTML; "<" is escaped so the JSON can never close the tag. */}
       <script type="application/ld+json">{JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
       <Hero t={t} />
       <Ticker t={t} />
