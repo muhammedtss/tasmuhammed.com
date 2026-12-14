@@ -131,7 +131,7 @@ export default async function AdminDashboard() {
                             <div className="flex items-center gap-2 self-end md:self-center">
                                 {/* Button asChild kullanarak Link hatasını çözdük */}
                                 <Button variant="outline" size="icon" title="Sitede Gör" asChild>
-                                    <Link href={`/blog/${post.slug}`} target="_blank">
+                                    <Link href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer">
                                         <Eye className="h-4 w-4" />
                                     </Link>
                                 </Button>

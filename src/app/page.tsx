@@ -21,7 +21,8 @@ export default async function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {/* Rendered as text (no dangerouslySetInnerHTML); "<" is escaped so the JSON can never close the tag. */}
+      <script type="application/ld+json">{JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
       <Hero t={t} />
       <Ticker t={t} />
       <Triad t={t} />
