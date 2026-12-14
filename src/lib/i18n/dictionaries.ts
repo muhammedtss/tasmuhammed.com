@@ -87,12 +87,11 @@ const tr = {
     paragraphs: [
       "Elazığ'da yaşıyorum. Okulda donanımın dilini öğrenirken kalan her saatimi yazılım yaparak geçirdim. Merakla başlayan iş, bugün mesleğim oldu.",
       "Roy Labs'ı iyi tasarlanmış ve uzun ömürlü yazılım üretmek için kurdum. Acil sağlık ekipleri için karar destek uygulamaları, drone envanter sistemleri, algoritmik ticaret motorları: sahada gerçek bir sorunu çözen her şey ilgimi çeker.",
-      "Fırat Blockchain topluluğunda merkeziyetsiz teknolojilerin geleceğini konuşuyoruz. Ekrandan kalktığımda ise gökyüzündeyim: drone pilotluğu en sevdiğim mola.",
+      "Fırat Üniversitesi'nde Havacılık Elektrik ve Elektroniği okuyorum. Ekrandan kalktığımda ise gökyüzündeyim: drone pilotluğu en sevdiğim mola.",
     ],
     facts: [
       { label: "Konum", value: "Elazığ" },
       { label: "Odak", value: "Fullstack · Mobil · Web3" },
-      { label: "Topluluk", value: "Fırat Blockchain" },
       { label: "Gökyüzü", value: "Drone pilotu" },
     ],
     thanks: "Teşekkürler",
@@ -238,12 +237,11 @@ const en: Dictionary = {
     paragraphs: [
       "I live in Elazığ, Türkiye. While school taught me the language of hardware, I spent every spare hour building software. What started as curiosity became my craft.",
       "I founded Roy Labs to make software that is well designed and built to last. Decision support for emergency medical teams, inventory systems for drone repair, algorithmic trading engines: anything that solves a real problem in the field gets my attention.",
-      "At the Fırat Blockchain community we talk about the future of decentralised technology. And when I step away from the screen, I'm in the sky: flying drones is my favourite break.",
+      "I study Aviation Electrical and Electronics at Fırat University. And when I step away from the screen, I'm in the sky: flying drones is my favourite break.",
     ],
     facts: [
       { label: "Based in", value: "Elazığ" },
       { label: "Focus", value: "Fullstack · Mobile · Web3" },
-      { label: "Community", value: "Fırat Blockchain" },
       { label: "In the sky", value: "Drone pilot" },
     ],
     thanks: "Thanks to",

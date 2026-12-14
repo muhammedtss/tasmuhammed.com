@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getPost, clapPost } from "@/lib/actions";
+import { clapPost } from "@/lib/actions";
+import { findPost } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n/server";
 import { MarkdownRenderer } from "@/components/features/markdown-renderer";
 import { ClapButton } from "@/components/features/clap-button";
@@ -15,15 +16,15 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const post = await getPost((await params).slug);
+  const post = await findPost((await params).slug);
   if (!post) return {};
   return { title: post.title, description: post.description ?? undefined };
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const [post, { locale, t }] = await Promise.all([getPost(slug), getDictionary()]);
-  if (!post || !post.published) notFound();
+  const [post, { locale, t }] = await Promise.all([findPost(slug), getDictionary()]);
+  if (!post) notFound();
 
   const date = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(post.createdAt);
 
@@ -56,10 +57,12 @@ export default async function BlogPostPage({ params }: PageProps) {
       <div className="container mt-14 max-w-3xl">
         <MarkdownRenderer content={post.content} />
 
-        <div className="mt-20 flex flex-col items-center gap-5 border-y border-rule py-12">
-          <p className="label text-ash">{t.blog.helpful}</p>
-          <ClapButton id={post.id} initialCount={post.claps} onClap={clapPost} />
-        </div>
+        {post.fromDb && (
+          <div className="mt-20 flex flex-col items-center gap-5 border-y border-rule py-12">
+            <p className="label text-ash">{t.blog.helpful}</p>
+            <ClapButton id={post.id} initialCount={post.claps} onClap={clapPost} />
+          </div>
+        )}
 
         {post.tags && (
           <ul className="mt-10 flex flex-wrap gap-2">
