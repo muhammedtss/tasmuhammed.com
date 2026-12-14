@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getProjects } from "@/lib/actions";
 import { getDictionary } from "@/lib/i18n/server";
 import { PageHead } from "@/components/monument/primitives";
-import { ProjectList, fallbackProjects } from "@/components/monument/project-list";
+import { ProjectList } from "@/components/monument/project-list";
+import { mergeProjects } from "@/lib/projects";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();
@@ -11,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LabPage() {
   const [{ locale, t }, fromDb] = await Promise.all([getDictionary(), getProjects()]);
-  const projects = fromDb.length ? fromDb : fallbackProjects(locale);
+  const projects = mergeProjects(locale, fromDb);
 
   return (
     <>
