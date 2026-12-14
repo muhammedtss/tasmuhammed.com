@@ -1,4 +1,4 @@
-import { getPosts } from "@/lib/actions";
+import { listPosts } from "@/lib/content";
 import { MetadataRoute } from "next";
 
 // Varsa Post tipini import et, yoksa burada basitçe tanımla ki IDE sana yardım etsin.
@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     // 2. Veri çekme işlemini garantiye al.
     // getPosts'un dönüş tipinin Post[] olduğunu varsayıyorum.
-    posts = await getPosts();
+    posts = await listPosts();
   } catch (error) {
     // Sadece console'a basma, monitoring aracın varsa (Sentry vb.) oraya da gönder.
     console.error("❌ Sitemap: Blog postları çekilemedi:", error);

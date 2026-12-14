@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { getPosts } from "@/lib/actions";
+import { listPosts } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n/server";
 import { PageHead } from "@/components/monument/primitives";
 import { readMinutes } from "@/lib/utils";
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogPage() {
-  const [{ locale, t }, posts] = await Promise.all([getDictionary(), getPosts()]);
+  const [{ locale, t }, posts] = await Promise.all([getDictionary(), listPosts()]);
   const dateFmt = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (

@@ -1,104 +1,39 @@
-import { ImageResponse } from 'next/og';
-import { getPost } from '@/lib/actions';
+import { ImageResponse } from "next/og";
+import { findPost } from "@/lib/content";
 
-// Görsel boyutu ayarları (Standart OG boyutu: 1200x630)
-export const size = {
-  width: 1200,
-  height: 630,
-};
-export const contentType = 'image/png';
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
 
-// Görsel oluşturma fonksiyonu
-export default async function Image({ params }: { params: { slug: string } }) {
-  const post = await getPost(params.slug);
-
-  if (!post) {
-    // Yazı bulunamazsa varsayılan bir görsel göster
-    return new ImageResponse(
-      (
-        <div
-          style={{
-            fontSize: 48,
-            background: 'white',
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          Blog Yazısı Bulunamadı
-        </div>
-      ),
-      { ...size }
-    );
-  }
+// Share image for a post, in the site's monument style: black, bone, one red square.
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  const post = await findPost((await params).slug);
+  const title = post?.title ?? "Muhammed Taş";
 
   return new ImageResponse(
     (
-      // Görsel tasarımı (React bileşeni gibi)
       <div
         style={{
-          height: '100%',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-          justifyContent: 'center',
-          backgroundColor: '#0a0a0a', // Koyu arka plan
-          color: 'white',
-          padding: '80px',
-          fontFamily: 'sans-serif',
-          position: 'relative',
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "64px 72px",
+          background: "#0a0a0a",
+          color: "#ebe6dc",
+          fontFamily: "serif",
         }}
       >
-        {/* Arka plan deseni (isteğe bağlı) */}
-        <div
-            style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundImage: 'radial-gradient(circle at 25% 25%, rgba(120, 119, 198, 0.2) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(120, 119, 198, 0.2) 0%, transparent 50%)',
-                zIndex: -1,
-            }}
-        />
-
-        {/* Site Adı / Logo */}
-        <div
-            style={{
-                fontSize: 24,
-                fontWeight: 'bold',
-                marginBottom: 20,
-                color: '#a1a1aa',
-            }}
-        >
-            DIGITAL GARDEN
+        <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 24, letterSpacing: 6, color: "#a39e94" }}>
+          <div style={{ width: 22, height: 22, background: "#e0262f" }} />
+          {(post?.category ?? "Blog").toUpperCase()}
         </div>
-
-        {/* Blog Başlığı */}
-        <div
-          style={{
-            fontSize: 64,
-            fontWeight: 900,
-            lineHeight: 1.2,
-            marginBottom: 20,
-            background: 'linear-gradient(to right, #ffffff, #a1a1aa)',
-            backgroundClip: 'text',
-            color: 'transparent',
-          }}
-        >
-          {post.title}
+        <div style={{ display: "flex", fontSize: title.length > 48 ? 68 : 84, lineHeight: 1.02, fontWeight: 700, textTransform: "uppercase" }}>
+          {title}
         </div>
-
-        {/* Tarih */}
-        <div style={{ fontSize: 20, color: '#a1a1aa' }}>
-          {new Date(post.createdAt).toLocaleDateString('tr-TR', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-          })}
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, letterSpacing: 4, color: "#a39e94", borderTop: "1px solid #2b2b2b", paddingTop: 24 }}>
+          <span>MUHAMMED TAŞ</span>
+          <span>TASMUHAMMED.COM</span>
         </div>
       </div>
     ),
