@@ -8,7 +8,7 @@ export const ourFileRouter = {
   // Admin-only image uploads (max 8MB).
   imageUploader: f({ image: { maxFileSize: "8MB" } })
     .middleware(async () => {
-      if (!(await isAdmin())) throw new UploadThingError("Unauthorized");
+      if (!(await isAdmin())) throw new UploadThingError({ code: "FORBIDDEN", message: "Unauthorized" });
       return {};
     })
     .onUploadComplete(async ({ file }) => {

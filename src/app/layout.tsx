@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { getDictionary } from "@/lib/i18n/server";
+import { SITE_URL } from "@/lib/site";
 
 // Variable width axis lets us set the condensed, monumental Didone cut via font-stretch.
 const display = Noto_Serif_Display({
@@ -23,21 +24,20 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://tasmuhammed.com";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
   return {
-    metadataBase: new URL(BASE_URL),
+    metadataBase: new URL(SITE_URL),
     title: { default: t.meta.title, template: "%s | Muhammed Taş" },
     description: t.meta.description,
     keywords: ["Muhammed Taş", "Roy Labs", "Next.js", "React", "Fullstack", "Blockchain", "Elazığ"],
-    authors: [{ name: "Muhammed Taş", url: BASE_URL }],
+    authors: [{ name: "Muhammed Taş", url: SITE_URL }],
     creator: "Muhammed Taş",
     openGraph: {
       type: "website",
       locale: locale === "tr" ? "tr_TR" : "en_US",
-      url: BASE_URL,
+      url: SITE_URL,
       title: t.meta.title,
       description: t.meta.description,
       siteName: "Muhammed Taş",
@@ -48,7 +48,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title: t.meta.title,
       description: t.meta.description,
     },
-    icons: { icon: "/icon.png", apple: "/icon.png" },
     robots: { index: true, follow: true },
   };
 }

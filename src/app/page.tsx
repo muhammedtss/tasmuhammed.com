@@ -4,6 +4,7 @@ import { Ticker } from "@/components/monument/ticker";
 import { Triad } from "@/components/monument/triad";
 import { HomeAbout, HomeNotes, HomeProjects } from "@/components/monument/home-sections";
 import { STUDIO_URL } from "@/lib/i18n/dictionaries";
+import { SITE_URL } from "@/lib/site";
 
 export default async function Home() {
   const { locale, t } = await getDictionary();
@@ -12,7 +13,7 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Muhammed Taş",
-    url: "https://tasmuhammed.com",
+    url: SITE_URL,
     jobTitle: locale === "tr" ? "Yazılım geliştirici, Roy Labs kurucusu" : "Software developer, founder of Roy Labs",
     worksFor: { "@type": "Organization", name: "Roy Labs", url: STUDIO_URL },
     address: { "@type": "PostalAddress", addressLocality: "Elazığ", addressCountry: "TR" },
@@ -21,7 +22,8 @@ export default async function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {/* Rendered as escaped text, not raw HTML; "<" is escaped so the JSON can never close the tag. */}
+      <script type="application/ld+json">{JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
       <Hero t={t} />
       <Ticker t={t} />
       <Triad t={t} />
