@@ -2,50 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * KARANLIK ANIT
+ * Neo-classical sculpture on a raw, exposed grid. Night stone, bone-white type,
+ * one signal red. Hard light shadows instead of soft depth.
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 330 80% 70%; 
-    --primary-foreground: 0 0% 100%;
-    --secondary: 200 80% 85%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 40 20% 90%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 330 80% 95%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 330 80% 70%;
-    --radius: 0.5rem;
-  }
+    --night: 0 0% 4%;        /* #0B0B0B */
+    --stone: 0 0% 7%;        /* raised surfaces */
+    --bone: 40 18% 90%;      /* #EAE6DE */
+    --ash: 40 6% 62%;        /* secondary text */
+    --rule: 0 0% 17%;        /* grid lines */
+    --signal: 358 78% 52%;   /* #E3242B */
+    --shade: 40 6% 55%;      /* hard button shadow */
 
-  .dark {
-    --background: 222.2 47.4% 11.2%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 47.4% 11.2%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 47.4% 11.2%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 325 80% 90%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 199 89% 60%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 325 80% 90%;
+    --background: var(--night);
+    --foreground: var(--bone);
+    --card: var(--stone);
+    --card-foreground: var(--bone);
+    --popover: var(--stone);
+    --popover-foreground: var(--bone);
+    --primary: var(--bone);
+    --primary-foreground: var(--night);
+    --secondary: var(--stone);
+    --secondary-foreground: var(--bone);
+    --muted: 0 0% 12%;
+    --muted-foreground: var(--ash);
+    --accent: var(--signal);
+    --accent-foreground: var(--bone);
+    --destructive: var(--signal);
+    --destructive-foreground: var(--bone);
+    --border: var(--rule);
+    --input: 0 0% 28%;
+    --ring: var(--signal);
+    --radius: 0px;
+    color-scheme: dark;
   }
 }
 
@@ -53,16 +45,109 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
+  html {
+    scroll-behavior: smooth;
   }
-  
-  /* Gradient Sadece Dark Mode İçin */
-  .dark body {
-    background: radial-gradient(
-      circle at center,
-      hsl(var(--background)) 0%,
-      #020617 100%
-    );
+  body {
+    @apply bg-background font-mono text-foreground;
+    font-size: 15px;
+  }
+  ::selection {
+    background: hsl(var(--signal));
+    color: hsl(var(--bone));
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Condensed classical display type. */
+  .display {
+    @apply font-display uppercase;
+    font-weight: 600;
+    font-variation-settings: "wdth" 62.5;
+    line-height: 0.88;
+    letter-spacing: -0.005em;
+  }
+
+  .label {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em];
+  }
+
+  /* Bone slab button with a hard shadow; it sinks on press. */
+  .btn {
+    @apply inline-flex h-12 items-center gap-3 border-2 border-bone px-6 font-mono text-[13px] uppercase tracking-[0.12em];
+    box-shadow: 5px 5px 0 0 hsl(var(--shade));
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease;
+  }
+  .btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0 0 hsl(var(--shade));
+  }
+  .btn:active {
+    transform: translate(5px, 5px);
+    box-shadow: 0 0 0 0 hsl(var(--shade));
+  }
+  .btn-solid {
+    @apply bg-bone text-night;
+  }
+  .btn-hollow {
+    @apply bg-night text-bone;
+  }
+  .btn-hollow:hover {
+    @apply bg-bone text-night;
+  }
+
+  /* Exposed-grid panel. */
+  .cell {
+    @apply border-rule;
+  }
+
+  .field {
+    @apply w-full border-2 border-input bg-night px-4 py-3 font-mono text-[15px] text-bone placeholder:text-ash/70 focus:border-bone focus:outline-none;
+  }
+}
+
+@layer utilities {
+  .ticker-track {
+    animation: ticker 45s linear infinite;
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .rise {
+    animation: rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* The sculpture "boots up": a scan line reveals it once on load.
+     No fill-mode, so if the animation never runs the image is simply visible. */
+  .scan-in {
+    animation: scan 1400ms cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  @keyframes scan {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track,
+    .rise,
+    .scan-in {
+      animation: none;
+    }
+    .btn,
+    .btn:hover,
+    .btn:active {
+      transform: none;
+      transition: none;
+    }
   }
 }

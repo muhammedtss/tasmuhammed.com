@@ -1,114 +1,90 @@
 "use client";
 
-import * as React from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { ModeToggle } from "@/components/ui/mode-toggle";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-
-// MENÜ LİNKLERİ
-const navItems = [
-  { name: "Home", href: "/" },
-  { name: "Lab", href: "/lab" },
-  { name: "Stack", href: "/stack" },
-  { name: "Blog", href: "/blog" },
-  { name: "Roadmap", href: "/roadmap" },
-  { name: "Guestbook", href: "/guestbook" },
-];
+import { useI18n } from "@/components/i18n/locale-provider";
+import { LocaleToggle } from "@/components/i18n/locale-toggle";
+import { COORDS } from "@/lib/i18n/dictionaries";
 
 export function Header() {
+  const { t } = useI18n();
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 max-w-screen-2xl items-center justify-between px-4 md:px-8">
-        {/* Logo */}
-        <div className="mr-4 flex">
-          <Link href="/" className="mr-6 flex items-center space-x-2">
-            <span className="font-mono text-lg font-bold tracking-tighter text-foreground">
-              MUHAMMED TAS
-            </span>
-          </Link>
-        </div>
+    <header className="sticky top-0 z-50 border-b border-rule bg-night/95 backdrop-blur supports-[backdrop-filter]:bg-night/85">
+      <div className="flex h-16 items-stretch">
+        <Link
+          href="/"
+          aria-label="Muhammed Taş"
+          className="flex w-16 shrink-0 items-center justify-center border-r border-rule font-display text-3xl md:w-24"
+        >
+          MT
+        </Link>
 
-        {/* Desktop Navigation (Masaüstü) */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-          {navItems.map((item) => (
+        <nav aria-label="Ana menü" className="hidden flex-1 items-center gap-7 px-8 lg:flex">
+          {t.nav.items.map((item, i) => (
             <Link
               key={item.href}
               href={item.href}
-              className={cn(
-                "transition-colors hover:text-primary",
-                pathname === item.href
-                  ? "text-primary"
-                  : "text-muted-foreground"
-              )}
+              className={cn("label group flex gap-2 transition-colors", isActive(item.href) ? "text-bone" : "text-ash hover:text-bone")}
             >
-              {item.name}
+              <span className="text-ash">[{String(i + 1).padStart(2, "0")}]</span>
+              <span className={cn("border-b-2 pb-0.5", isActive(item.href) ? "border-signal" : "border-transparent group-hover:border-rule")}>
+                {item.label}
+              </span>
             </Link>
           ))}
         </nav>
 
-        {/* Sağ Taraf (Tema Butonu & Mobil Menü) */}
-        <div className="flex items-center gap-2">
-          {/* Status Badge */}
-          <div className="hidden md:flex items-center gap-2 rounded-full border border-border bg-card/50 px-3 py-1 text-xs text-muted-foreground mr-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-            </span>
-            Online
+        <div className="ml-auto flex items-stretch">
+          <div className="label hidden flex-col justify-center px-6 leading-5 text-bone xl:flex">
+            {t.nav.role.map((r) => (
+              <span key={r}>{r}</span>
+            ))}
           </div>
-
-          {/* Tema Değiştirici */}
-          <ModeToggle />
-
-          {/* Mobile Menu (Hamburger) */}
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                className="mr-2 px-0 text-base hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden"
-              >
-                <Menu className="h-6 w-6" />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="pr-0">
-              <SheetHeader>
-                <SheetTitle className="font-mono font-bold text-left ml-4">MENU</SheetTitle>
-              </SheetHeader>
-              <div className="flex flex-col space-y-4 py-4 pl-4">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    className={cn(
-                      "text-lg font-medium transition-colors hover:text-primary",
-                      pathname === item.href
-                        ? "text-primary"
-                        : "text-foreground"
-                    )}
-                  >
-                    {item.name}
-                  </Link>
-                ))}
-              </div>
-            </SheetContent>
-          </Sheet>
+          <div className="label hidden flex-col justify-center border-l border-rule px-6 leading-5 text-ash md:flex">
+            <span>{COORDS.lat}</span>
+            <span>{COORDS.lon}</span>
+          </div>
+          <div className="flex items-center border-l border-rule px-4">
+            <LocaleToggle />
+          </div>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? t.nav.close : t.nav.menu}
+            onClick={() => setOpen((v) => !v)}
+            className="flex w-16 items-center justify-center border-l border-rule text-signal lg:w-20"
+          >
+            <span aria-hidden className={cn("text-4xl font-thin leading-none transition-transform duration-300", open && "rotate-45")}>
+              +
+            </span>
+          </button>
         </div>
       </div>
+
+      {open && (
+        <nav id="mobile-nav" aria-label="Menü" className="border-t border-rule bg-night">
+          <ul className="container grid py-4">
+            {t.nav.items.map((item, i) => (
+              <li key={item.href} className="border-b border-rule last:border-0">
+                <Link href={item.href} className="flex items-baseline gap-4 py-4">
+                  <span className="label text-ash">[{String(i + 1).padStart(2, "0")}]</span>
+                  <span className={cn("display text-5xl", isActive(item.href) ? "text-signal" : "text-bone")}>{item.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }

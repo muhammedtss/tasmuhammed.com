@@ -1,12 +1,18 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
+import { UploadThingError } from "uploadthing/server";
+import { isAdmin } from "@/lib/admin-guard";
 
 const f = createUploadthing();
 
 export const ourFileRouter = {
-  // Resim Yükleyici (Maksimum 4MB, sadece resim)
+  // Admin-only image uploads (max 8MB).
   imageUploader: f({ image: { maxFileSize: "8MB" } })
-    .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Yükleme tamamlandı:", file.url);
+    .middleware(async () => {
+      if (!(await isAdmin())) throw new UploadThingError("Unauthorized");
+      return {};
+    })
+    .onUploadComplete(async ({ file }) => {
+      console.log("Yükleme tamamlandı:", file.ufsUrl ?? file.url);
     }),
 } satisfies FileRouter;
 

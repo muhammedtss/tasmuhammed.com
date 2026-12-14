@@ -1,81 +1,65 @@
+import type { Metadata } from "next";
 import { getStack } from "@/lib/actions";
-import { Card } from "@/components/ui/card";
-import { Cpu, Layers } from "lucide-react";
+import { getDictionary } from "@/lib/i18n/server";
+import { PageHead, toRoman } from "@/components/monument/primitives";
+import { cn } from "@/lib/utils";
 
-// Seviyeye göre renkler
-const getLevelColor = (level: string) => {
-  switch (level) {
-    case "Expert": return "bg-purple-500/10 text-purple-400 border-purple-500/20";
-    case "Advanced": return "bg-green-500/10 text-green-400 border-green-500/20";
-    case "Intermediate": return "bg-blue-500/10 text-blue-400 border-blue-500/20";
-    case "Beginner": return "bg-yellow-500/10 text-yellow-400 border-yellow-500/20";
-    default: return "bg-primary/10 text-primary border-primary/20";
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDictionary();
+  return { title: t.stack.title, description: t.stack.lede };
+}
+
+const LEVEL_BARS: Record<string, number> = { Beginner: 1, Intermediate: 2, Advanced: 3, Expert: 4 };
 
 export default async function StackPage() {
-  // Veritabanından yetenekleri çek
-  const stackItems = await getStack();
+  const [{ t }, items] = await Promise.all([getDictionary(), getStack()]);
 
-  // Verileri kategoriye göre grupla
-  // TypeScript'e bu objenin yapısını açıkça belirtiyoruz
-  const categories = stackItems.reduce((acc, item) => {
-    if (!acc[item.category]) {
-      acc[item.category] = [];
-    }
-    acc[item.category].push({ name: item.name, level: item.level });
+  const groups = items.reduce<Record<string, { name: string; level: string }[]>>((acc, item) => {
+    (acc[item.category] ??= []).push({ name: item.name, level: item.level });
     return acc;
-  }, {} as Record<string, { name: string, level: string }[]>);
+  }, {});
 
   return (
-    <div className="container min-h-screen py-24 px-4 max-w-5xl mx-auto">
-      <div className="text-center mb-16 animate-in fade-in slide-in-from-top-4 duration-700">
-        <h1 className="text-4xl font-bold tracking-tighter bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent flex items-center justify-center gap-3">
-          <Cpu className="h-8 w-8 text-primary" /> 
-          Tech Stack
-        </h1>
-        <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-          Dijital bahçemi inşa ederken kullandığım araçlar ve uzmanlık seviyelerim.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {Object.entries(categories).map(([category, skills]) => (
-          <Card 
-            key={category} 
-            className="p-6 bg-card/30 backdrop-blur border-primary/10 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
-          >
-            <div className="flex items-center gap-3 mb-6 border-b border-primary/10 pb-4">
-              <div className="p-2 bg-background/50 rounded-lg border border-primary/10">
-                <Layers className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground">{category}</h3>
-            </div>
-            
-            <div className="flex flex-wrap gap-3">
-              {skills.map((skill, idx) => (
-                <div 
-                  key={idx} 
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-background/40 border border-border/50 transition-colors hover:border-primary/30"
-                >
-                  <span className="text-sm font-medium text-foreground/90">
-                    {skill.name}
-                  </span>
-                  <span className={`text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded border ${getLevelColor(skill.level)}`}>
-                    {skill.level}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Card>
-        ))}
-        
-        {Object.keys(categories).length === 0 && (
-            <div className="col-span-full text-center py-12 text-muted-foreground border border-dashed rounded-lg">
-                Henüz yetenek eklenmemiş. Admin panelinden ekleyin.
-            </div>
+    <>
+      <PageHead numeral="IV" title={t.stack.title} lede={t.stack.lede} coord={[4, 1]} />
+      <section className="container pb-24">
+        {Object.keys(groups).length === 0 ? (
+          <ul className="flex flex-wrap gap-3 py-16">
+            {t.ticker.items.map((name) => (
+              <li key={name} className="label border border-rule px-4 py-3 text-bone">
+                {name}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="grid gap-px bg-rule md:grid-cols-2">
+            {Object.entries(groups).map(([category, skills], i) => (
+              <article key={category} className="bg-night p-8">
+                <p className="label text-ash">{toRoman(i + 1)}.</p>
+                <h2 className="display mt-3 text-5xl">{category}</h2>
+                <ul className="mt-8 border-t border-rule">
+                  {skills.map((s) => {
+                    const bars = LEVEL_BARS[s.level] ?? 2;
+                    return (
+                      <li key={s.name} className="flex items-center justify-between gap-4 border-b border-rule py-3">
+                        <span className="text-bone">{s.name}</span>
+                        <span className="flex items-center gap-3">
+                          <span className="label text-ash">{t.stack.levels[s.level] ?? s.level}</span>
+                          <span aria-hidden className="flex gap-1">
+                            {[1, 2, 3, 4].map((n) => (
+                              <span key={n} className={cn("h-3 w-1.5", n <= bars ? "bg-bone" : "bg-rule")} />
+                            ))}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </article>
+            ))}
+          </div>
         )}
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

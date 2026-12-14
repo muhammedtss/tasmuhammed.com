@@ -46,7 +46,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
     // DÜZELTME BURADA: className'i ReactMarkdown'dan alıp dıştaki div'e verdik.
     // Bu sayede TypeScript hatası ortadan kalkar ve stil aynen korunur.
-    <div className="prose prose-lg dark:prose-invert max-w-none">
+    <div className="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-headings:font-semibold prose-headings:uppercase prose-headings:[font-variation-settings:'wdth'_62.5] prose-h2:text-5xl prose-h3:text-4xl prose-p:leading-8 prose-p:text-bone/85 prose-a:text-bone prose-blockquote:border-l-signal prose-blockquote:font-display prose-blockquote:text-2xl prose-blockquote:not-italic prose-img:border prose-img:border-rule">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -57,7 +57,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
             if (match) {
               return (
-                <div className="my-6 rounded-xl overflow-hidden border border-white/10 bg-[#1e1e1e] shadow-lg not-prose">
+                <div className="not-prose my-8 overflow-hidden border border-rule bg-[#111]">
                   <div className="flex items-center justify-between px-4 py-2 bg-[#252526] border-b border-white/5">
                     <span className="text-xs font-mono font-bold text-gray-400 uppercase">
                       {language}
@@ -82,7 +82,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
             return (
               <code
-                className="bg-secondary/50 px-1.5 py-0.5 rounded-md font-mono text-sm font-semibold text-primary border border-primary/10"
+                className="border border-rule bg-stone px-1.5 py-0.5 font-mono text-sm text-bone before:content-none after:content-none"
                 {...props}
               >
                 {children}
@@ -94,7 +94,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
               {...props}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary hover:underline font-medium"
+              className="text-bone underline decoration-signal underline-offset-4 hover:text-signal"
             />
           ),
         }}

@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/admin-guard";
 // TypeScript'in veritabanı tiplerini tanıması için bunu ekliyoruz
 import { Post } from "@prisma/client";
 
@@ -26,10 +27,12 @@ export async function getPost(slug: string): Promise<Post | null> {
 }
 
 export async function getPostsAdmin() {
+  await requireAdmin();
   try { return await prisma.post.findMany({ orderBy: { createdAt: "desc" } }); } catch (e) { return []; }
 }
 
 export async function createPost(formData: FormData) {
+  await requireAdmin();
   const title = formData.get("title") as string;
   const description = formData.get("description") as string || "";
   const content = formData.get("content") as string;
@@ -73,6 +76,7 @@ export async function createPost(formData: FormData) {
 }
 
 export async function updatePost(formData: FormData) {
+  await requireAdmin();
   const id = formData.get("id") as string;
   const title = formData.get("title") as string;
   const description = formData.get("description") as string || "";
@@ -104,6 +108,7 @@ export async function updatePost(formData: FormData) {
 }
 
 export async function deletePost(id: string) {
+  await requireAdmin();
   await prisma.post.delete({ where: { id } });
   revalidatePath("/blog"); 
   revalidatePath("/admin");
@@ -124,6 +129,7 @@ export async function getProjects() {
 }
 
 export async function createProject(formData: FormData) {
+  await requireAdmin();
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
   const tags = formData.get("tags") as string;
@@ -136,6 +142,7 @@ export async function createProject(formData: FormData) {
 }
 
 export async function deleteProject(id: string) {
+  await requireAdmin();
   await prisma.project.delete({ where: { id } });
   revalidatePath("/lab"); revalidatePath("/admin");
 }
@@ -155,6 +162,7 @@ export async function getTimeline() {
 }
 
 export async function createTimelineItem(formData: FormData) {
+  await requireAdmin();
   const year = formData.get("year") as string;
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
@@ -165,6 +173,7 @@ export async function createTimelineItem(formData: FormData) {
 }
 
 export async function deleteTimelineItem(id: string) {
+  await requireAdmin();
   await prisma.timelineItem.delete({ where: { id } });
   revalidatePath("/roadmap"); revalidatePath("/admin");
 }
@@ -179,6 +188,7 @@ export async function getStack() {
 }
 
 export async function createStackItem(formData: FormData) {
+  await requireAdmin();
   const name = formData.get("name") as string;
   const category = formData.get("category") as string;
   const level = formData.get("level") as string;
@@ -188,6 +198,7 @@ export async function createStackItem(formData: FormData) {
 }
 
 export async function deleteStackItem(id: string) {
+  await requireAdmin();
   await prisma.stackItem.delete({ where: { id } });
   revalidatePath("/stack"); revalidatePath("/admin");
 }
@@ -202,25 +213,34 @@ export async function getGuestbookEntriesPublic() {
 }
 
 export async function getGuestbookEntriesAdmin() {
+  await requireAdmin();
   try { return await prisma.guestbookEntry.findMany({ orderBy: { createdAt: "desc" } }); } catch (e) { return []; }
 }
 
 export async function createGuestbookEntry(formData: FormData) {
-  const author = formData.get("author") as string;
-  const content = formData.get("content") as string;
-  
-  if (!author || !content) return { error: "Eksik bilgi" };
-  
-  await prisma.guestbookEntry.create({ data: { author, content, approved: false } });
+  const author = String(formData.get("author") ?? "").trim();
+  const content = String(formData.get("content") ?? "").trim();
+
+  // Public endpoint: enforce the same limits as the form, server-side.
+  if (!author || !content || author.length > 40 || content.length > 500) return { error: "Eksik bilgi" };
+
+  try {
+    await prisma.guestbookEntry.create({ data: { author, content, approved: false } });
+  } catch {
+    return { error: "Kaydedilemedi" };
+  }
   revalidatePath("/guestbook"); revalidatePath("/admin");
+  return { ok: true };
 }
 
 export async function toggleGuestbookEntry(id: string, currentStatus: boolean) {
+  await requireAdmin();
   await prisma.guestbookEntry.update({ where: { id }, data: { approved: !currentStatus } });
   revalidatePath("/guestbook"); revalidatePath("/admin");
 }
 
 export async function deleteGuestbookEntry(id: string) {
+  await requireAdmin();
   await prisma.guestbookEntry.delete({ where: { id } });
   revalidatePath("/guestbook"); revalidatePath("/admin");
 }
@@ -235,6 +255,7 @@ export async function getSupporters() {
 }
 
 export async function createSupporter(formData: FormData) {
+  await requireAdmin();
   const name = formData.get("name") as string;
   const note = formData.get("note") as string;
   const link = formData.get("link") as string;
@@ -246,6 +267,7 @@ export async function createSupporter(formData: FormData) {
 }
 
 export async function deleteSupporter(id: string) {
+  await requireAdmin();
   await prisma.supporter.delete({ where: { id } });
   revalidatePath("/"); revalidatePath("/admin");
 }
@@ -260,6 +282,7 @@ export async function getProfile() {
 }
 
 export async function updateProfile(formData: FormData) {
+  await requireAdmin();
   const headline = formData.get("headline") as string;
   const bio = formData.get("bio") as string;
   const imageUrl = formData.get("imageUrl") as string;
@@ -300,6 +323,7 @@ export async function getMaintenanceStatus() {
 }
 
 export async function toggleMaintenanceMode(currentState: boolean) {
+  await requireAdmin();
   try {
     await prisma.systemConfig.upsert({
       where: { key: "maintenance_mode" },
