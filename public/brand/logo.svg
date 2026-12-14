@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0B0B0B"/>
+  <g fill="#EAE6DE" transform="translate(-12 0)">
+    <!-- M: hairline left stem, heavy left diagonal, hairline right diagonal -->
+    <rect x="104" y="112" width="14" height="288"/>
+    <rect x="80" y="112" width="62" height="7"/>
+    <rect x="80" y="393" width="62" height="7"/>
+    <polygon points="106,112 154,112 242,400 196,400"/>
+    <polygon points="218,400 230,400 330,112 318,112"/>
+    <!-- Shared heavy stem: the M's right leg is the T's stem -->
+    <rect x="318" y="112" width="38" height="288"/>
+    <rect x="298" y="393" width="78" height="7"/>
+    <!-- T crossbar with hairline drop serifs -->
+    <rect x="222" y="112" width="234" height="12"/>
+    <rect x="222" y="112" width="6" height="52"/>
+    <rect x="450" y="112" width="6" height="52"/>
+  </g>
+  <!-- Signal line, the site's red accent -->
+  <rect x="68" y="432" width="88" height="8" fill="#E3242B"/>
+</svg>
