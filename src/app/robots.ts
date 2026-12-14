@@ -1,12 +1,10 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: "/admin/", // Admin panelini indeksleme!
-    },
-    sitemap: "https://seninsiten.com/sitemap.xml",
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/maintenance"] },
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

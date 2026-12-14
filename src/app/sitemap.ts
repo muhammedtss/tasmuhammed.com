@@ -1,4 +1,5 @@
 import { listPosts } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 import { MetadataRoute } from "next";
 
 // Varsa Post tipini import et, yoksa burada basitçe tanımla ki IDE sana yardım etsin.
@@ -12,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 1. URL'i Environment Variable'dan al.
   // Localhost'ta veya Vercel preview ortamlarında doğru domaini dinamik olarak verir.
   // Fallback olarak production domainini bırakabilirsin ama process.env öncelikli olmalı.
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://tasmuhammed.com";
+  const BASE_URL = SITE_URL;
 
   let posts: Post[] = [];
 
