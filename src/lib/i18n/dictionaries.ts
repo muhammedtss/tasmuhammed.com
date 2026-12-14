@@ -74,11 +74,11 @@ const tr = {
   projects: {
     numeral: "IV",
     title: "Atölyeden",
-    lede: "Laboratuvardan yeni çıkan projeler.",
+    lede: "Sahada kullanılan, son dönemde yaptığım işlerden bir seçki.",
     all: "Tüm atölye",
     code: "Kod",
     live: "Canlı",
-    private: "Gizli",
+    private: "Kaynak kodu kapalı",
     featured: "Öne çıkan",
   },
   about: {
@@ -106,7 +106,7 @@ const tr = {
   },
   lab: {
     title: "Atölye",
-    lede: "Deneyler, prototipler ve yayında olan işler.",
+    lede: "Ambulans ekiplerinden tenis kortlarına, gerçek insanların her gün kullandığı işler ve yolda öğrendiklerim.",
     empty: "Atölye şimdilik sessiz. Yeni işler yakında burada.",
   },
   stack: {
@@ -225,11 +225,11 @@ const en: Dictionary = {
   projects: {
     numeral: "IV",
     title: "From the lab",
-    lede: "Projects fresh out of the lab.",
+    lede: "A selection of recent work that is in use in the field.",
     all: "The whole lab",
     code: "Code",
     live: "Live",
-    private: "Private",
+    private: "Closed source",
     featured: "Featured",
   },
   about: {
@@ -257,7 +257,7 @@ const en: Dictionary = {
   },
   lab: {
     title: "Lab",
-    lede: "Experiments, prototypes and shipped work.",
+    lede: "From ambulance crews to tennis courts: work real people use every day, and what I learned on the way.",
     empty: "The lab is quiet for now. New work lands here soon.",
   },
   stack: {

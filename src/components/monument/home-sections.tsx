@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getGuestbookEntriesPublic, getProfile, getProjects, getSupporters } from "@/lib/actions";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { Btn, Coord, Numeral } from "./primitives";
-import { ProjectList, fallbackProjects } from "./project-list";
+import { ProjectList } from "./project-list";
+import { mergeProjects } from "@/lib/projects";
 
 function SectionHead({ numeral, title, lede, coord, action }: { numeral: string; title: string; lede?: string; coord: [number, number]; action?: React.ReactNode }) {
   return (
@@ -21,7 +22,7 @@ function SectionHead({ numeral, title, lede, coord, action }: { numeral: string;
 
 export async function HomeProjects({ t, locale }: { t: Dictionary; locale: Locale }) {
   const fromDb = await getProjects();
-  const projects = (fromDb.length ? fromDb : fallbackProjects(locale)).slice(0, 4);
+  const projects = mergeProjects(locale, fromDb).slice(0, 4);
 
   return (
     <section className="border-b border-rule">
